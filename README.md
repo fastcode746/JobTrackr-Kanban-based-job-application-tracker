@@ -39,26 +39,6 @@ A full-stack, production-ready job application tracker built with React and Supa
 ### Social FAB Expanded
 ![Social FAB](public/screenshots/social-fab.png)
 
----
-
-> **Add screenshots:** Create a `public/screenshots/` folder and add images with these exact filenames:
->
-> | Filename | What to capture |
-> |---|---|
-> | `login.png` | Login / sign-up page |
-> | `board-light.png` | Full Kanban board in light mode with cards |
-> | `board-dark.png` | Full Kanban board in dark mode |
-> | `drawer.png` | Application detail drawer open |
-> | `search.png` | Search dropdown showing results |
-> | `settings-profile.png` | Settings → Profile tab |
-> | `settings-appearance.png` | Settings → Appearance tab |
-> | `settings-cvs.png` | Settings → CVs tab |
-> | `settings-notifications.png` | Settings → Notifications tab |
-> | `mobile.png` | Mobile view of the board |
-> | `social-fab.png` | Social FAB expanded with all buttons visible |
-
----
-
 ## Features
 
 - **Kanban Board** — Five pipeline stages: Saved → Applied → Interview → Offer → Rejected
