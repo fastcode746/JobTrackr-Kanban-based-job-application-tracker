@@ -1,121 +1,120 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { supabase } from './lib/supabase'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Toaster } from 'react-hot-toast'
+import { useEffect } from 'react'
+import { useAuth } from './hooks/useAuth'
+import { useFetchApplications } from './hooks/useApplications'
+import LoginPage from './components/auth/LoginPage'
+import Header from './components/layout/Header'
+import StatsBar from './components/layout/StatsBar'
+import FilterBar from './components/shared/FilterBar'
+import KanbanBoard from './components/board/KanbanBoard'
+import ApplicationDrawer from './components/drawer/ApplicationDrawer'
+import ApplicationModal from './components/modals/ApplicationModal'
+import SocialFAB from './components/shared/SocialFAB'
+import LoadingSpinner from './components/shared/LoadingSpinner'
+import useAppStore from './store/useAppStore'
+import SettingsPage from './pages/SettingsPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
+import TermsPage from './pages/TermsPage'
+import PrivacyPage from './pages/PrivacyPage'
 
-function App() {
-  const [count, setCount] = useState(0)
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
+})
 
+// Clear all cached data when the user changes so stale data from the
+// previous account is never shown to the newly signed-in user.
+let previousUserId = null
+supabase.auth.onAuthStateChange((event, session) => {
+  const currentUserId = session?.user?.id ?? null
+  if (event === 'SIGNED_OUT' || (currentUserId && currentUserId !== previousUserId)) {
+    queryClient.clear()
+    useAppStore.getState().resetStore()
+  }
+  previousUserId = currentUserId
+})
+
+function BoardApp() {
+  const { isLoading, isError } = useFetchApplications()
+  const applications = useAppStore((s) => s.applications)
+  const openDrawer = useAppStore((s) => s.openDrawer)
+  const location = useLocation()
+
+  // Open drawer for app navigated to from search on another page
+  useEffect(() => {
+    const id = location.state?.openAppId
+    if (!id || isLoading || applications.length === 0) return
+    const app = applications.find((a) => a.id === id)
+    if (app) openDrawer(app)
+    // Clear the state so refreshing doesn't re-open the drawer
+    window.history.replaceState({}, '')
+  }, [location.state?.openAppId, applications, isLoading, openDrawer])
+
+  if (isLoading) return (
+    <div className="flex-1 flex items-center justify-center py-20">
+      <LoadingSpinner size="lg" className="text-teal-600" />
+    </div>
+  )
+  if (isError) return (
+    <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
+      <p className="text-gray-500 dark:text-gray-400 mb-2">Could not load applications.</p>
+      <button onClick={() => queryClient.invalidateQueries({ queryKey: ['applications'] })}
+        className="text-sm text-teal-600 hover:underline">Try again</button>
+    </div>
+  )
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <StatsBar />
+      <FilterBar />
+      <KanbanBoard />
     </>
   )
 }
 
-export default App
+function AppLayout() {
+  return (
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-950 flex flex-col">
+      <Header />
+      <main className="flex flex-col pt-14 flex-1">
+        <Routes>
+          <Route path="/" element={<BoardApp />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+      <ApplicationDrawer />
+      <ApplicationModal />
+      <SocialFAB />
+    </div>
+  )
+}
+
+function AppInner() {
+  const { user, loading } = useAuth()
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-950">
+      <LoadingSpinner size="lg" className="text-teal-600" />
+    </div>
+  )
+  return (
+    <Routes>
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/terms" element={<TermsPage />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="*" element={user ? <AppLayout /> : <LoginPage />} />
+    </Routes>
+  )
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AppInner />
+        <Toaster position="top-right" toastOptions={{ className: 'dark:bg-gray-800 dark:text-white', duration: 3000 }} />
+      </BrowserRouter>
+    </QueryClientProvider>
+  )
+}
