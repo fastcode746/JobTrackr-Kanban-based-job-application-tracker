@@ -172,6 +172,17 @@ function AccountTab() {
     toast.success('All applications deleted')
   }
 
+  const handleDeleteAccount = async () => {
+    try {
+      const { error } = await supabase.rpc('delete_user')
+      if (error) throw error
+      await signOut()
+      toast.success('Account deleted')
+    } catch (err) {
+      toast.error(err.message || 'Failed to delete account')
+    }
+  }
+
   const inputClass = 'w-full px-3 py-2 text-sm border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-600'
 
   return (
@@ -271,9 +282,9 @@ function AccountTab() {
       <ConfirmModal
         isOpen={showDeleteAccount}
         onClose={() => setShowDeleteAccount(false)}
-        onConfirm={() => toast.error('Account deletion requires a Supabase Edge Function. See README.')}
+        onConfirm={handleDeleteAccount}
         title="Delete account?"
-        message="This will permanently delete your account and all associated data."
+        message="This will permanently delete your account and all associated data. Type DELETE to confirm."
         confirmText="Delete Account"
         danger
         requireType="DELETE"
