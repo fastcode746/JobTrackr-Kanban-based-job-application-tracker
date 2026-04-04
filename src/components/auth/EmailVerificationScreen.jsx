@@ -18,7 +18,7 @@ export default function EmailVerificationScreen({ email, onSuccess, onBack }) {
   }, [countdown])
 
   const handleVerify = async () => {
-    if (otp.length < 6) { setError('Enter the 6-digit code'); return }
+    if (otp.length < 8) { setError('Enter the 8-digit code'); return }
     setLoading(true)
     setError('')
     try {
@@ -58,7 +58,7 @@ export default function EmailVerificationScreen({ email, onSuccess, onBack }) {
 
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Check your email</h2>
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-          We sent a 6-digit code to <span className="font-medium text-gray-700 dark:text-gray-300">{email}</span>
+          We sent an 8-digit code to <span className="font-medium text-gray-700 dark:text-gray-300">{email}</span>
         </p>
 
         <OTPInput onChange={setOtp} disabled={loading} />
@@ -69,7 +69,7 @@ export default function EmailVerificationScreen({ email, onSuccess, onBack }) {
 
         <button
           onClick={handleVerify}
-          disabled={loading || otp.length < 6}
+          disabled={loading || otp.length < 8}
           className="w-full mt-6 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium text-white disabled:opacity-60 transition-colors"
           style={{ backgroundColor: '#0F6E56' }}
         >
